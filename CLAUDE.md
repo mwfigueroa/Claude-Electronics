@@ -15,11 +15,21 @@ Toolkit de Claude Code para electrónica. Este archivo define las convenciones d
 
 ## Formato
 
+- Agente: `agents/<nombre>.md` con frontmatter YAML (`name`, `description`, `tools`).
+  La `description` decide cuándo se lo elige. `tools` es una lista separada por comas;
+  **omitir una herramienta es la única forma de prohibirla** — no existe un campo de
+  permisos. Un agente que no debe escribir simplemente no lleva `Write` ni `Edit`.
 - Skill: `skills/<nombre>/SKILL.md` con frontmatter YAML (`name`, `description`).
   La `description` decide si Claude la carga — describir *cuándo* usarla, no sólo qué hace.
 - Slash command: `commands/<nombre>.md`, frontmatter opcional (`description`,
-  `argument-hint`, `allowed-tools`).
-- Documentación en español. Nombres de archivo y de skill en minúsculas con guiones.
+  `argument-hint`, `allowed-tools`). Un bloque `` !`cmd` `` sólo se ejecuta si su binario
+  está declarado en `allowed-tools` (ej. `Bash(git diff:*)`).
+- Documentación en español. Nombres de archivo, de agente y de skill en minúsculas con
+  guiones. El cuerpo de un command puede quedar en inglés si es un port fiel; la
+  `description` va siempre en español, que es lo que se ve en el menú de `/`.
+- **Sin rutas de máquina.** Repo público: usar placeholders (`<ELECTRONICS_ROOT>`,
+  `<EMBEDDED_ROOT>`, `<MECHANICAL_ROOT>`, `<SOLIDWORKS_WORKSPACE>`) y documentarlos
+  en el README.
 - Mecánica y electrónica van juntas: si una skill toca la PCB y el gabinete, documentar
   ambos lados (ver `mecanica/`).
 
