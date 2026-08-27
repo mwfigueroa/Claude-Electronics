@@ -4,9 +4,9 @@ Toolkit de [Claude Code](https://claude.com/claude-code) para trabajo de electr�
 agentes, skills, slash commands y hooks reutilizables en cualquier proyecto de hardware,
 firmware o diseño mecánico.
 
-> **Estado: primer contenido.** Los 5 agentes y los 12 slash commands son un port del
-> ecosistema de OpenCode que ya se usa en el laboratorio. Las skills siguen vacías: entran
-> sólo cuando resolvieron un problema concreto en el banco.
+> **Estado: primer contenido.** Los 5 agentes, los 12 slash commands y las 17 skills son
+> un port del ecosistema de OpenCode que ya se usa en el laboratorio. Nada de acá es
+> teórico: todo estuvo en uso antes de entrar.
 
 ## Estructura
 
@@ -49,6 +49,41 @@ es estructural, no una instrucción que el modelo pueda ignorar.
 | `/changelog` | Actualiza CHANGELOG.md desde los commits | sí |
 | `/fix-traceback` | Analiza un traceback y propone fix de causa raíz | sí |
 
+## Skills
+
+Cargadas bajo demanda según su `description`.
+
+**Instrumentos del banco (6)**
+
+| Skill | Instrumento | Transporte |
+|---|---|---|
+| `adp2230-scope` | Digilent Analog Discovery Pro ADP2230 | pydwf + usbipd |
+| `e36231a-psu` | Keysight E36231A · 30 V / 30 A / 200 W | LAN VXI-11 / socket 5025 |
+| `prodigit-3310f` | Carga electrónica Prodigit 3310F · 300 W | serie |
+| `n9000a-cxa` | Analizador de espectro Keysight N9000A CXA | LAN VXI-11 |
+| `hackrf-sdr` | HackRF One · 1 MHz – 6 GHz | USB |
+| `redpitaya-scope` | Red Pitaya | LAN socket 5025 |
+
+**Electrónica (5)**
+
+`kicad-review`, `pcb-designer`, `circuit-simulator`, `spice-sim`, `component-sourcer`
+
+**Firmware (5)**
+
+`embedded-engineer`, `embedded-review`, `firmware-debugger`, `stm32-engineer`, `nxp-engineer`
+
+**Fabricación (1)**
+
+`manufacturing-data`
+
+### mcpConfig
+
+Cinco skills (`circuit-simulator`, `component-sourcer`, `embedded-engineer`,
+`firmware-debugger`, `pcb-designer`) declaraban su servidor MCP en el frontmatter, que es
+una función de OpenCode. Claude Code no la tiene: los servidores van en `.mcp.json`. Esas
+declaraciones se movieron al cuerpo de cada skill, bajo *Servidor MCP requerido*, para no
+perder el dato.
+
 ## Placeholders de rutas
 
 Este repo es público, así que los agentes no llevan rutas de ninguna máquina. Donde el
@@ -61,6 +96,10 @@ instalación local:
 | `<EMBEDDED_ROOT>` | Raíz de trabajo de firmware |
 | `<MECHANICAL_ROOT>` | Raíz de trabajo mecánico (memoria, `datasheets/`, exports) |
 | `<SOLIDWORKS_WORKSPACE>` | Carpeta a la que sw-mcp restringe su salida |
+| `<OH_MY_EMBEDDED>` | Raíz del plugin oh-my-embedded (esp-mcp, jlc-cli, kicad-mcp-server) |
+| `<PSU_IP>` | IP del Keysight E36231A |
+| `<CXA_IP>` | IP del analizador N9000A CXA |
+| `<REDPITAYA_IP>` | IP del Red Pitaya |
 
 ## Herramientas MCP
 
@@ -94,6 +133,7 @@ Todavía no hay `install.ps1`. Por ahora, a mano:
 ```powershell
 Copy-Item -Recurse agents   "$env:USERPROFILE\.claude\agents"
 Copy-Item -Recurse commands "$env:USERPROFILE\.claude\commands"
+Copy-Item -Recurse skills   "$env:USERPROFILE\.claude\skills"
 ```
 
 Después reemplazar los placeholders de rutas por las del equipo.
